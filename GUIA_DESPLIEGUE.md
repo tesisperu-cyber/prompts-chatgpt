@@ -10,4 +10,4 @@ Los Excel están incluidos y no se regeneran durante el despliegue. El alumno de
 
 ## Actualización del laboratorio
 
-Sube también `evidence.py` y `assets/chatgpt_window.html`. En cada módulo, verifica que la ventana independiente o su enlace alternativo abran el dominio oficial chatgpt.com. Prueba las dos versiones, cambia de actividad y vuelve a la primera para comprobar el borrador. Descarga las evidencias y abre la hoja `05 Comparación`. El navegador decide si la ventana independiente se presenta como ventana o pestaña. No se utiliza un iframe de ChatGPT.
+Sube también `evidence.py` y `assets/chatgpt_window.html`. En cada módulo, verifica que el único botón de ventana independiente abra el dominio oficial chatgpt.com. Escribe directamente en ChatGPT o copia un prompt de la clase. Si deseas verificar el registro opcional, prueba las dos versiones, cambia de actividad y vuelve a la primera para comprobar el borrador. Descarga las evidencias y abre la hoja `05 Comparación`. El navegador decide si la ventana independiente se presenta como ventana o pestaña. No se utiliza un iframe de ChatGPT.

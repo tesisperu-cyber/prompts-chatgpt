@@ -4,19 +4,15 @@ from course import MODULES
 from evidence import workbook_path, progress, MIME
 
 BASE=Path(__file__).resolve().parent
-URL='https://chatgpt.com/'
 st.set_page_config(page_title='PYBOT ACADEMY',page_icon='🎓',layout='wide')
 st.markdown('''<style>.block-container{max-width:1450px;padding-top:2rem}.hero{background:#142640;color:#fff;padding:24px;border-radius:16px;border-left:6px solid #31D4DC}.hero h1{margin:0;color:#fff}.hero p{margin:8px 0 0;color:#DCE9F5}</style>''',unsafe_allow_html=True)
 
 def open_chat_window():
     # Only our own static HTML is embedded. ChatGPT is always opened separately.
     html = (BASE / 'assets' / 'chatgpt_window.html').read_text(encoding='utf-8')
-    if hasattr(st, 'iframe'):
-        st.iframe(html, height=56)
-    else:
-        from streamlit.components.v1 import html as component_html
-        component_html(html, height=56)
-    st.link_button('Abrir ChatGPT en otra pestaña (alternativa)', URL, use_container_width=True)
+    from streamlit.components.v1 import html as component_html
+    component_html(html, height=64)
+
 
 
 with st.sidebar:
@@ -24,14 +20,13 @@ with st.sidebar:
     if logo.exists(): st.image(str(logo),width=160)
     st.title('PYBOT ACADEMY')
     choice=st.selectbox('Ruta de aprendizaje',['Inicio']+[f'{m[0]} · {m[1]}' for m in MODULES])
-    st.link_button('Abrir mi ChatGPT ↗',URL,use_container_width=True)
     st.caption('Cuenta personal gratuita o de pago. Sin API. Descarga tus evidencias antes de cerrar la sesión.')
 
 if choice=='Inicio':
     st.markdown('<div class="hero"><h1>PYBOT ACADEMY</h1><p>Ingeniería de prompts con ChatGPT · De principiante a avanzado</p></div>',unsafe_allow_html=True)
     st.write('Aprende a formular, probar y mejorar prompts con tu propia cuenta de ChatGPT.')
     a,b,c=st.columns(3); a.metric('Capítulos',9); b.metric('Anexos',3); c.metric('API','No')
-    st.info('Selecciona un módulo en el menú. Lee la teoría, abre el laboratorio de doble ventana, prueba dos versiones de tu prompt y compara sus respuestas. Tu progreso es temporal: descarga el Excel con tus evidencias.')
+    st.info('Selecciona un módulo en el menú. Lee la teoría, abre tu ChatGPT en una ventana independiente, copia los prompts de la clase o escribe tus propios prompts directamente en ChatGPT. Si deseas, registra y compara tus respuestas. Tu progreso es temporal: descarga el Excel con tus evidencias.')
     for level in ['Básico','Intermedio','Avanzado','Anexo']:
         st.subheader(level)
         for code,title,lev,source,theory,activities,quiz in MODULES:
@@ -74,8 +69,8 @@ def seed_improved(prefix):
 
 
 with t2:
-    st.subheader('Laboratorio de doble ventana')
-    st.info('Trabaja con tu cuenta personal de ChatGPT, gratuita o de pago. Copia el prompt, pruébalo y pega aquí la respuesta. No se envían mensajes automáticamente ni se solicitan claves.')
+    st.subheader('Laboratorio de práctica libre con ChatGPT')
+    st.info('Trabaja con tu cuenta personal de ChatGPT, gratuita o de pago. Abre ChatGPT en una ventana independiente. Copia un prompt de la clase o escribe uno propio directamente en el chat. Si deseas registrar tus evidencias, usa los campos opcionales de esta página. No se envían mensajes automáticamente ni se solicitan claves.')
     left, right = st.columns([3, 2])
     with left:
         st.markdown('**1. Elige una práctica**')
@@ -100,8 +95,10 @@ with t2:
             st.markdown('**2. Abre tu ChatGPT personal**')
             st.caption('Ventana independiente · Sin API · Tu propia sesión')
             open_chat_window()
-            st.caption('Si el navegador bloquea la ventana, usa la alternativa de pestaña. Coloca ambas ventanas lado a lado con los controles de tu sistema operativo (en Windows: Win + ← / →).')
+            st.caption('Escribe libremente en el cuadro de mensajes de tu ChatGPT o pega un prompt de la clase. Si tu navegador bloquea la apertura, permite ventanas emergentes para esta página. En Windows puedes colocar ambas ventanas lado a lado con Win + ← / →.')
     st.divider()
+    st.markdown('**Registro opcional de prácticas y evidencias**')
+    st.caption('No necesitas rellenar estos campos para conversar con ChatGPT. Puedes usarlos si quieres guardar una comparación de tus resultados.')
     a,b = st.columns(2)
     with a:
         with st.container(border=True):

@@ -1,6 +1,6 @@
 # PYBOT ACADEMY
 
-Ingeniería de prompts con ChatGPT, de principiante a avanzado. Curso en español con 9 capítulos y 3 anexos. La plataforma no utiliza API, claves ni contraseñas de ChatGPT. cada alumno abre su propia sesión en una ventana independiente o pestaña y transfiere prompts y respuestas manualmente.
+Ingeniería de prompts con ChatGPT, de principiante a avanzado. Curso en español con 9 capítulos y 3 anexos. La plataforma no utiliza API, claves ni contraseñas de ChatGPT. Cada alumno abre su propia sesión en una ventana independiente o pestaña y transfiere prompts y respuestas manualmente.
 
 ## Despliegue
 1. Descomprime el ZIP y sube su contenido a la raíz de un repositorio GitHub (por ejemplo, `pybot-academy`). Incluye `.streamlit/config.toml`.
@@ -48,11 +48,13 @@ Adaptación didáctica de los temas y ejercicios de *Anthropic's Prompt Engineer
 
 El botón abre ChatGPT en una ventana independiente o pestaña; no incrusta su interfaz ni transmite automáticamente información. El plan y los límites del chat dependen de la cuenta de cada estudiante. No se factura API a la academia.
 
-## Laboratorio de doble ventana
+## Laboratorio de práctica libre con ChatGPT
 
-En cada uno de los 12 módulos, elige una actividad y abre ChatGPT en una ventana independiente. Si el navegador no lo permite, usa el botón alternativo que abre una pestaña. El componente HTML solo contiene el botón: no incrusta ChatGPT ni lee su sesión. Coloca ambas ventanas lado a lado usando las funciones de tu sistema operativo.
+En cada uno de los 12 módulos, elige una actividad y abre ChatGPT en una ventana independiente. Hay un solo botón de acceso; si el navegador bloquea la apertura, permite las ventanas emergentes. Según el navegador, la ventana puede abrirse como pestaña. El componente HTML solo contiene el botón: no incrusta ChatGPT ni lee su sesión. Coloca ambas ventanas lado a lado usando las funciones de tu sistema operativo.
 
-1. Edita la versión inicial, copia desde el bloque de código y prueba en ChatGPT.
+Copia cualquier prompt de la clase y pégalo en ChatGPT, o escribe tu propio prompt directamente en su cuadro de mensajes. No es obligatorio usar los editores de Streamlit. Para guardar evidencias, puedes seguir estos pasos opcionales:
+
+1. Edita o registra la versión inicial y prueba en ChatGPT.
 2. Pega la respuesta en el campo de la versión 1.
 3. Crea una versión mejorada, pruébala y pega la nueva respuesta.
 4. Escribe una reflexión y descarga las evidencias. La copia exportada incluye la hoja `05 Comparación`; los 12 Excel base no se modifican.
