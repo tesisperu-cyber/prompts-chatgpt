@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="160" viewBox="0 0 620 160">
+<rect x="4" y="4" width="152" height="152" rx="34" fill="#14213D"/>
+<path d="M42 54h76v14H42zm0 30h56v14H42zm0 30h76v14H42z" fill="#20C6C6"/>
+<circle cx="112" cy="91" r="11" fill="#FFC857"/>
+<text x="184" y="76" font-family="Arial, sans-serif" font-size="46" font-weight="700" fill="#14213D">PYBOT</text>
+<text x="184" y="122" font-family="Arial, sans-serif" font-size="34" font-weight="600" fill="#11A6A6">ACADEMY</text>
+</svg>
