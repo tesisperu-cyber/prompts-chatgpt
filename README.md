@@ -1,6 +1,6 @@
 # PYBOT ACADEMY
 
-Ingeniería de prompts con ChatGPT, de principiante a avanzado. Curso en español con 9 capítulos y 3 anexos. La plataforma no utiliza API, claves ni contraseñas de ChatGPT. Cada alumno abre su propia sesión en otra pestaña y transfiere prompts y respuestas manualmente.
+Ingeniería de prompts con ChatGPT, de principiante a avanzado. Curso en español con 9 capítulos y 3 anexos. La plataforma no utiliza API, claves ni contraseñas de ChatGPT. cada alumno abre su propia sesión en una ventana independiente o pestaña y transfiere prompts y respuestas manualmente.
 
 ## Despliegue
 1. Descomprime el ZIP y sube su contenido a la raíz de un repositorio GitHub (por ejemplo, `pybot-academy`). Incluye `.streamlit/config.toml`.
@@ -46,4 +46,15 @@ Cada módulo tiene un Excel descargable con teoría, laboratorio, evaluación de
 ## Fuente y alcance
 Adaptación didáctica de los temas y ejercicios de *Anthropic's Prompt Engineering Interactive Tutorial [Answer Key]*, suministrado por el usuario. No es una traducción íntegra de sus 25 hojas. Se han adaptado las prácticas de Claude for Sheets al ChatGPT de uso personal y creado ejemplos complementarios, evaluaciones y datos ficticios identificados. Los anexos de herramientas y recuperación son ampliaciones didácticas de las notas introductorias originales. No es un curso oficial de OpenAI ni de Anthropic. Revisa las condiciones de reutilización del original antes de distribuir material públicamente.
 
-El botón abre ChatGPT en otra pestaña; no incrusta su interfaz ni transmite automáticamente información. El plan y los límites del chat dependen de la cuenta de cada estudiante. No se factura API a la academia.
+El botón abre ChatGPT en una ventana independiente o pestaña; no incrusta su interfaz ni transmite automáticamente información. El plan y los límites del chat dependen de la cuenta de cada estudiante. No se factura API a la academia.
+
+## Laboratorio de doble ventana
+
+En cada uno de los 12 módulos, elige una actividad y abre ChatGPT en una ventana independiente. Si el navegador no lo permite, usa el botón alternativo que abre una pestaña. El componente HTML solo contiene el botón: no incrusta ChatGPT ni lee su sesión. Coloca ambas ventanas lado a lado usando las funciones de tu sistema operativo.
+
+1. Edita la versión inicial, copia desde el bloque de código y prueba en ChatGPT.
+2. Pega la respuesta en el campo de la versión 1.
+3. Crea una versión mejorada, pruébala y pega la nueva respuesta.
+4. Escribe una reflexión y descarga las evidencias. La copia exportada incluye la hoja `05 Comparación`; los 12 Excel base no se modifican.
+
+Los borradores se conservan al cambiar de actividad o módulo durante la misma sesión de Streamlit. No existe persistencia después de cerrar o recargar la sesión. Los contenidos de los campos pueden pasar por el servidor de Streamlit; evita introducir datos sensibles. No existe integración automática ni facturación de API.

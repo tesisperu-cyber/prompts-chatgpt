@@ -1,34 +1,23 @@
 from pathlib import Path
-from io import BytesIO
 import streamlit as st
-from openpyxl import load_workbook
 from course import MODULES
+from evidence import workbook_path, progress, MIME
 
 BASE=Path(__file__).resolve().parent
 URL='https://chatgpt.com/'
-MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 st.set_page_config(page_title='PYBOT ACADEMY',page_icon='🎓',layout='wide')
-st.markdown('''<style>.block-container{max-width:1100px;padding-top:2rem}.hero{background:#142640;color:#fff;padding:24px;border-radius:16px;border-left:6px solid #31D4DC}.hero h1{margin:0;color:#fff}.hero p{margin:8px 0 0;color:#DCE9F5}</style>''',unsafe_allow_html=True)
+st.markdown('''<style>.block-container{max-width:1450px;padding-top:2rem}.hero{background:#142640;color:#fff;padding:24px;border-radius:16px;border-left:6px solid #31D4DC}.hero h1{margin:0;color:#fff}.hero p{margin:8px 0 0;color:#DCE9F5}</style>''',unsafe_allow_html=True)
 
-def workbook_path(code):
-    return BASE/'data'/f'PYBOT_ACADEMY_ChatGPT_{"Capitulo_"+code if code.isdigit() else "Anexo_"+code[1:]}.xlsx'
+def open_chat_window():
+    # Only our own static HTML is embedded. ChatGPT is always opened separately.
+    html = (BASE / 'assets' / 'chatgpt_window.html').read_text(encoding='utf-8')
+    if hasattr(st, 'iframe'):
+        st.iframe(html, height=56)
+    else:
+        from streamlit.components.v1 import html as component_html
+        component_html(html, height=56)
+    st.link_button('Abrir ChatGPT en otra pestaña (alternativa)', URL, use_container_width=True)
 
-def safe_text(cell,value):
-    # Treat student-provided material as text, never an Excel formula.
-    cell.value=str(value or '')
-    cell.data_type='s'
-
-def progress(code,activities,quiz):
-    wb=load_workbook(workbook_path(code))
-    ws=wb['02 Laboratorio']
-    for i,(_,_,prompt,_) in enumerate(activities):
-        for col,suffix,default in [(4,'prompt',prompt),(5,'response',''),(6,'reflection','')]:
-            safe_text(ws.cell(i+4,col),st.session_state.get(f'{code}_{i}_{suffix}',default))
-    ws=wb['03 Evaluación']
-    for i in range(len(quiz)):
-        selected=st.session_state.get(f'{code}_quiz_{i}')
-        safe_text(ws.cell(i+4,5),selected or '')
-    out=BytesIO(); wb.save(out); return out.getvalue()
 
 with st.sidebar:
     logo=BASE/'assets'/'pybot_academy_logo.svg'
@@ -42,7 +31,7 @@ if choice=='Inicio':
     st.markdown('<div class="hero"><h1>PYBOT ACADEMY</h1><p>Ingeniería de prompts con ChatGPT · De principiante a avanzado</p></div>',unsafe_allow_html=True)
     st.write('Aprende a formular, probar y mejorar prompts con tu propia cuenta de ChatGPT.')
     a,b,c=st.columns(3); a.metric('Capítulos',9); b.metric('Anexos',3); c.metric('API','No')
-    st.info('Selecciona un módulo en el menú. Lee la teoría, copia el prompt, pruébalo en tu ChatGPT y regresa para registrar la respuesta. Tu progreso es temporal: descarga el Excel con tus evidencias.')
+    st.info('Selecciona un módulo en el menú. Lee la teoría, abre el laboratorio de doble ventana, prueba dos versiones de tu prompt y compara sus respuestas. Tu progreso es temporal: descarga el Excel con tus evidencias.')
     for level in ['Básico','Intermedio','Avanzado','Anexo']:
         st.subheader(level)
         for code,title,lev,source,theory,activities,quiz in MODULES:
@@ -56,7 +45,7 @@ code,title,level,source,theory,activities,quiz=next(m for m in MODULES if m[0]==
 st.title(f'{code} · {title}'); st.caption(f'Nivel: {level} | {len(activities)} prácticas | {len(quiz)} preguntas')
 # Preserve practice state when switching modules/tabs, even when widgets are not rendered.
 for i,(_,_,prompt,_) in enumerate(activities):
-    for suffix,default in [('prompt',prompt),('response',''),('reflection','')]:
+    for suffix,default in [('prompt',prompt),('response',''),('improved',''),('response2',''),('reflection','')]:
         key=f'{code}_{i}_{suffix}'
         if key not in st.session_state: st.session_state[key]=default
 for i in range(len(quiz)):
@@ -70,18 +59,72 @@ with t1:
     for name,body in theory:
         with st.expander(name,expanded=True): st.write(body)
     st.caption('Base: Anthropic’s Prompt Engineering Interactive Tutorial (Answer Key). Hojas: '+source+'. Adaptación didáctica; ejemplos y evaluaciones complementarios propios.')
+def edit_area(label, key, height=150):
+    widget = '_w_' + key
+    if widget not in st.session_state:
+        st.session_state[widget] = st.session_state[key]
+    return st.text_area(label, height=height, key=widget,
+                        on_change=remember, args=(widget, key))
+
+
+def seed_improved(prefix):
+    value = st.session_state[prefix+'prompt']
+    st.session_state[prefix+'improved'] = value
+    st.session_state['_w_'+prefix+'improved'] = value
+
+
 with t2:
-    st.info('Copia el texto desde el bloque de código. Abre tu propio ChatGPT en otra pestaña. Si hay varios mensajes, envíalos por separado. Sustituye los marcadores antes de probar. No incluyas datos personales sensibles.')
-    for i,(name,goal,prompt,criterion) in enumerate(activities):
-        with st.expander(name,expanded=i==0):
-            st.write(goal); key=f'{code}_{i}_prompt'; widget='_w_'+key
-            st.text_area('Mi prompt editable',value=st.session_state[key],height=170,key=widget,on_change=remember,args=(widget,key))
-            st.code(st.session_state[key],language=None)
-            st.link_button('Abrir mi ChatGPT ↗',URL,use_container_width=True)
-            for suffix,label in [('response','Pega la respuesta de ChatGPT'),('reflection','Reflexión: ¿qué mejoraste?')]:
-                key=f'{code}_{i}_{suffix}'; widget='_w_'+key
-                st.text_area(label,value=st.session_state[key],height=130,key=widget,on_change=remember,args=(widget,key))
-            st.markdown('**Criterio de logro:** '+criterion)
+    st.subheader('Laboratorio de doble ventana')
+    st.info('Trabaja con tu cuenta personal de ChatGPT, gratuita o de pago. Copia el prompt, pruébalo y pega aquí la respuesta. No se envían mensajes automáticamente ni se solicitan claves.')
+    left, right = st.columns([3, 2])
+    with left:
+        st.markdown('**1. Elige una práctica**')
+        indices = list(range(len(activities)))
+        selection = f'{code}_activity'
+        if selection not in st.session_state:
+            st.session_state[selection] = 0
+        widget = '_w_'+selection
+        if widget not in st.session_state:
+            st.session_state[widget] = st.session_state[selection]
+        i = st.selectbox('Actividad del módulo', indices,
+                         format_func=lambda j: activities[j][0], key=widget,
+                         on_change=remember, args=(widget, selection))
+        name, goal, prompt, criterion = activities[i]
+        prefix = f'{code}_{i}_'
+        st.markdown('**Consigna**')
+        st.write(goal)
+        with st.expander('Ver prompt sugerido', expanded=False):
+            st.code(prompt, language=None)
+    with right:
+        with st.container(border=True):
+            st.markdown('**2. Abre tu ChatGPT personal**')
+            st.caption('Ventana independiente · Sin API · Tu propia sesión')
+            open_chat_window()
+            st.caption('Si el navegador bloquea la ventana, usa la alternativa de pestaña. Coloca ambas ventanas lado a lado con los controles de tu sistema operativo (en Windows: Win + ← / →).')
+    st.divider()
+    a,b = st.columns(2)
+    with a:
+        with st.container(border=True):
+            st.subheader('Versión 1 · Prompt inicial')
+            edit_area('Escribe o modifica tu prompt inicial',prefix+'prompt',180)
+            st.caption('Copia con el icono del bloque inferior y pega en tu ChatGPT.')
+            st.code(st.session_state[prefix+'prompt'], language=None)
+            edit_area('Pega la primera respuesta de ChatGPT',prefix+'response',200)
+    with b:
+        with st.container(border=True):
+            st.subheader('Versión 2 · Prompt mejorado')
+            st.button('Partir del prompt inicial', key=prefix+'seed', on_click=seed_improved, args=(prefix,), help='Copia la versión inicial al editor de la versión 2; reemplaza lo que hayas escrito allí.')
+            edit_area('Escribe tu prompt mejorado',prefix+'improved',180)
+            st.caption('Copia y prueba la nueva versión. Usa un chat nuevo si quieres comparar en igualdad de condiciones.')
+            st.code(st.session_state[prefix+'improved'], language=None)
+            edit_area('Pega la segunda respuesta de ChatGPT',prefix+'response2',200)
+    st.markdown('**3. Compara y reflexiona**')
+    st.markdown('**Criterio de logro:** '+criterion)
+    edit_area('¿Qué cambiaste, qué resultado mejoró y qué falta verificar?',prefix+'reflection',140)
+    if st.session_state[prefix+'response'] and st.session_state[prefix+'response2']:
+        st.success('Las dos respuestas están registradas. Revisa el criterio de logro antes de concluir.')
+    st.caption('Si el ejercicio tiene varios mensajes, envíalos por separado. No pegues información sensible. Descarga las evidencias antes de cerrar o recargar la página.')
+    st.download_button('Descargar mis prácticas del módulo',progress(code,activities,quiz,st.session_state),f'PYBOT_Evidencias_{code}.xlsx',MIME,key=f'lab_export_{code}')
 with t3:
     for i,(question,a,b,c,correct) in enumerate(quiz):
         key=f'{code}_quiz_{i}'; widget='_w_'+key; choices=['A','B','C']; options={'A':a,'B':b,'C':c}
@@ -94,5 +137,5 @@ with t3:
 with t4:
     p=workbook_path(code)
     st.download_button('Descargar Excel del módulo',p.read_bytes(),p.name,MIME,key=f'base_{code}')
-    st.download_button('Descargar Excel con mis evidencias',progress(code,activities,quiz),f'PYBOT_Evidencias_{code}.xlsx',MIME,key=f'progress_{code}')
-    st.caption('Los datos permanecen en la sesión temporal de Streamlit; no se envían automáticamente a ChatGPT. Conserva tu descarga local.')
+    st.download_button('Descargar Excel con mis evidencias',progress(code,activities,quiz,st.session_state),f'PYBOT_Evidencias_{code}.xlsx',MIME,key=f'progress_{code}')
+    st.caption('La descarga de evidencias incluye la hoja 05 Comparación con ambas versiones. Los datos permanecen en la sesión temporal de Streamlit; no se envían automáticamente a ChatGPT. Conserva tu descarga local.')

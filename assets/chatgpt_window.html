@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{margin:0;font:15px system-ui,sans-serif}button{font:inherit;font-weight:600;border:0;border-radius:9px;background:#087e82;color:white;padding:12px;width:100%;cursor:pointer}button:focus-visible{outline:3px solid #31D4DC;outline-offset:2px}button:hover{background:#08696d}
+</style></head><body>
+<button type="button" id="open">Abrir ChatGPT en ventana independiente ↗</button>
+<script>
+document.getElementById('open').addEventListener('click', () => {
+ const width = Math.min(700, screen.availWidth);
+ const height = Math.min(900, screen.availHeight);
+ const left = Math.max(0, screen.availWidth-width);
+ window.open('https://chatgpt.com/', '_blank', `popup=yes,width=${width},height=${height},left=${left},top=0,resizable=yes,scrollbars=yes,noopener,noreferrer`);
+});
+</script></body></html>
